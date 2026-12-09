@@ -553,6 +553,14 @@
     }
     body.bub-4 .proto-bubble.expanded .allclues { display: none; }
     body.bub-4 .proto-bubble .x { width: 24px; height: 24px; font-size: 13px; }
+    /* 6 TAG + CLEAR (Josh's pick): tag behavior, see-through styling */
+    body.bub-6 .proto-bubble {
+      background: rgba(15, 20, 32, 0.55); -webkit-backdrop-filter: none; backdrop-filter: none;
+      border: 1px solid rgba(232, 237, 245, 0.35); box-shadow: none; text-shadow: 0 1px 3px rgba(0,0,0,0.9);
+    }
+    body.bub-6 .proto-bubble.above::after { border-top-color: rgba(232, 237, 245, 0.5); }
+    body.bub-6 .proto-bubble.below::after { border-bottom-color: rgba(232, 237, 245, 0.5); }
+    body.bub-6 .proto-bubble .more { text-shadow: none; }
     /* 5 DOCK: glass panel docked at the map edge away from the country,
        with a dashed leader line to it, so the neighborhood stays visible */
     body.bub-5 .proto-bubble {
@@ -588,11 +596,12 @@
     document.body.classList.add("proto-" + l);
     if (l === "4") document.body.classList.add("proto-1"); // 4 = map-first + clue callouts
     var bq = new URLSearchParams(location.search).get("bubble");
-    var bs = bq !== null ? bq : (localStorage.getItem("mapquiz-proto-bubble") || "1");
-    if (!/^[0-5]$/.test(bs)) bs = "1";
+    var bs = bq !== null ? bq : (localStorage.getItem("mapquiz-proto-bubble") || "6");
+    if (!/^[0-6]$/.test(bs)) bs = "6";
     try { localStorage.setItem("mapquiz-proto-bubble", bs); } catch (e) {}
     window.__mqProto.bubble = bs;
     document.body.classList.add("bub-" + bs);
+    if (bs === "6") document.body.classList.add("bub-4"); // 6 = Tag behavior + Clear styling
   })();
 </script>
 <div class="proto-bar" id="protoBar">
@@ -605,6 +614,7 @@
 </div>
 <div class="proto-bar proto-bar2" id="protoBar2">
   <b>CALLOUT</b>
+  <a href="?layout=4&amp;bubble=6" data-b="6">Tag+Clear</a>
   <a href="?layout=4&amp;bubble=1" data-b="1">Glass</a>
   <a href="?layout=4&amp;bubble=2" data-b="2">Navy</a>
   <a href="?layout=4&amp;bubble=3" data-b="3">Clear</a>
@@ -2227,7 +2237,7 @@ const MODE_KEY = "mapquiz-mode";
         ax = Math.max(24, Math.min(wr.width - 24, tr.left + tr.width / 2 - wr.left));
         tTop = Math.max(0, tr.top - wr.top); tBot = Math.min(H, tr.bottom - wr.top);
       }
-      var w = Math.min(P.bubble === "4" ? 230 : 290, wr.width - 24);
+      var w = Math.min(P.bubble === "4" || P.bubble === "6" ? 230 : 290, wr.width - 24);
       bubble.style.width = w + "px";
       var h = bubble.offsetHeight;
       var roomAbove = tTop - 8, roomBelow = floor - tBot;
@@ -2270,9 +2280,10 @@ const MODE_KEY = "mapquiz-mode";
     }
     function cluesHtml(d, newFrom) {
       if (!d.hints.length) return '<div class="clue latest">No clues yet. Each wrong guess unlocks one.</div>';
+      var top = d.hints[d.hints.length - 1].stage; // the tag shows every clue from the latest unlock
       return d.hints.map(function (h, i) {
-        return '<div class="clue' + (i >= newFrom ? " new" : "") + (i === d.hints.length - 1 ? " latest" : "") + '"><span class="k">' + esc(h.k) + "</span>" + esc(h.v) + "</div>";
-      }).join("") + (d.hints.length > 1 ? '<button type="button" class="allclues">All ' + d.hints.length + " clues</button>" : "");
+        return '<div class="clue' + (i >= newFrom ? " new" : "") + (h.stage === top ? " latest" : "") + '"><span class="k">' + esc(h.k) + "</span>" + esc(h.v) + "</div>";
+      }).join("") + (d.hints.some(function (h) { return h.stage !== top; }) ? '<button type="button" class="allclues">All ' + d.hints.length + " clues</button>" : "");
     }
     clueBtn.addEventListener("click", function () {
       if (!last) return;
