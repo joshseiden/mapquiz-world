@@ -503,6 +503,70 @@
       display: block; width: 100%; margin-top: 8px; padding: 8px; font-size: 14px;
       background: #1b2233; color: #f4f1e8;
     }
+
+    /* ---- Callout style options for layout 4 (CALLOUT bar, body.bub-N) ---- */
+    .proto-bar2 { gap: 4px; padding: 4px 8px; }
+    .proto-bar2 a { padding: 2px 6px; white-space: nowrap; font-size: 10px; }
+    body:not(.proto-4) .proto-bar2 { display: none; }
+    .proto-leader { display: none; }
+    .proto-bubble .allclues { display: none; }
+    /* shared dark-callout text colors (1-5) */
+    body:not(.bub-0) .proto-bubble { color: var(--text); }
+    body:not(.bub-0) .proto-bubble .clue .k { color: var(--muted); }
+    body:not(.bub-0) .proto-bubble .clue + .clue { border-top-color: rgba(143, 160, 184, 0.25); }
+    body:not(.bub-0) .proto-bubble .x { color: var(--muted); }
+    body:not(.bub-0) .proto-bubble .title.good { color: var(--good); }
+    body:not(.bub-0) .proto-bubble .title.bad { color: var(--bad); }
+    body:not(.bub-0) .proto-bubble .more { background: var(--accent); color: #1a1200; }
+    body:not(.bub-0) .proto-bubble .clue.new { animation: clueFlashDark 1.2s ease; }
+    @keyframes clueFlashDark { 0% { background: rgba(255, 176, 32, 0.35); } 100% { background: transparent; } }
+    /* 1 GLASS: translucent navy with a light frosted blur */
+    body.bub-1 .proto-bubble {
+      background: rgba(26, 34, 51, 0.72); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+      border: 1px solid rgba(255, 176, 32, 0.55); box-shadow: 0 4px 14px rgba(0,0,0,0.35);
+    }
+    body.bub-1 .proto-bubble.above::after { border-top-color: rgba(255, 176, 32, 0.8); }
+    body.bub-1 .proto-bubble.below::after { border-bottom-color: rgba(255, 176, 32, 0.8); }
+    /* 2 NAVY: solid panel color, the same surface as the game's cards */
+    body.bub-2 .proto-bubble { background: var(--panel2); border: 1px solid #3a4a6b; }
+    body.bub-2 .proto-bubble.above::after { border-top-color: var(--panel2); }
+    body.bub-2 .proto-bubble.below::after { border-bottom-color: var(--panel2); }
+    /* 3 CLEAR: see-through, no blur, so borders show through the text area */
+    body.bub-3 .proto-bubble {
+      background: rgba(15, 20, 32, 0.55); border: 1px solid rgba(232, 237, 245, 0.35); box-shadow: none;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.9);
+    }
+    body.bub-3 .proto-bubble.above::after { border-top-color: rgba(232, 237, 245, 0.5); }
+    body.bub-3 .proto-bubble.below::after { border-bottom-color: rgba(232, 237, 245, 0.5); }
+    /* 4 TAG: small glass tag with only the newest clue; tap for the rest */
+    body.bub-4 .proto-bubble {
+      background: rgba(26, 34, 51, 0.8); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+      border: 1px solid rgba(255, 176, 32, 0.55); padding: 6px 30px 6px 10px; font-size: 13px;
+    }
+    body.bub-4 .proto-bubble.above::after { border-top-color: rgba(255, 176, 32, 0.8); }
+    body.bub-4 .proto-bubble.below::after { border-bottom-color: rgba(255, 176, 32, 0.8); }
+    body.bub-4 .proto-bubble:not(.expanded) .clue:not(.latest) { display: none; }
+    body.bub-4 .proto-bubble:not(.expanded) .clue.latest { border-top: none; }
+    body.bub-4 .proto-bubble .allclues {
+      display: inline-block; background: none; padding: 2px 0 0; font-size: 12px; font-weight: 600;
+      color: var(--accent); text-decoration: underline;
+    }
+    body.bub-4 .proto-bubble.expanded .allclues { display: none; }
+    body.bub-4 .proto-bubble .x { width: 24px; height: 24px; font-size: 13px; }
+    /* 5 DOCK: glass panel docked at the map edge away from the country,
+       with a dashed leader line to it, so the neighborhood stays visible */
+    body.bub-5 .proto-bubble {
+      background: rgba(26, 34, 51, 0.82); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+      border: 1px solid rgba(255, 176, 32, 0.55);
+    }
+    body.bub-5 .proto-bubble::after { display: none; }
+    body.bub-5 .proto-leader.show {
+      display: block; position: absolute; z-index: 5; height: 0; border-top: 2px dashed var(--accent);
+      transform-origin: 0 0; pointer-events: none;
+    }
+    body.bub-5 .proto-leader.show::after {
+      content: ""; position: absolute; right: -4px; top: -5px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent);
+    }
     /* round over: the empty guess box gives its room to a full-width Next button */
     body.proto-over:is(.proto-1, .proto-2, .proto-3) #guessInput { display: none; }
     body.proto-over:is(.proto-1, .proto-2, .proto-3) #guessBtn { flex: 1; }
@@ -523,6 +587,12 @@
     window.__mqProto = { layout: l, active: narrow && l !== "0" };
     document.body.classList.add("proto-" + l);
     if (l === "4") document.body.classList.add("proto-1"); // 4 = map-first + clue callouts
+    var bq = new URLSearchParams(location.search).get("bubble");
+    var bs = bq !== null ? bq : (localStorage.getItem("mapquiz-proto-bubble") || "1");
+    if (!/^[0-5]$/.test(bs)) bs = "1";
+    try { localStorage.setItem("mapquiz-proto-bubble", bs); } catch (e) {}
+    window.__mqProto.bubble = bs;
+    document.body.classList.add("bub-" + bs);
   })();
 </script>
 <div class="proto-bar" id="protoBar">
@@ -532,6 +602,15 @@
   <a href="?layout=2" data-l="2">2</a>
   <a href="?layout=3" data-l="3">3</a>
   <a href="?layout=0" data-l="0">Now</a>
+</div>
+<div class="proto-bar proto-bar2" id="protoBar2">
+  <b>CALLOUT</b>
+  <a href="?layout=4&amp;bubble=1" data-b="1">Glass</a>
+  <a href="?layout=4&amp;bubble=2" data-b="2">Navy</a>
+  <a href="?layout=4&amp;bubble=3" data-b="3">Clear</a>
+  <a href="?layout=4&amp;bubble=4" data-b="4">Tag</a>
+  <a href="?layout=4&amp;bubble=5" data-b="5">Dock</a>
+  <a href="?layout=4&amp;bubble=0" data-b="0">Cream</a>
 </div>
 
 <header>
@@ -2064,6 +2143,9 @@ const MODE_KEY = "mapquiz-mode";
   document.querySelectorAll("#protoBar a").forEach(function (a) {
     a.classList.toggle("on", a.dataset.l === P.layout);
   });
+  document.querySelectorAll("#protoBar2 a").forEach(function (a) {
+    a.classList.toggle("on", a.dataset.b === P.bubble);
+  });
   // Rotating or resizing across the 600px line changes which layout applies: reload.
   window.matchMedia("(max-width: 600px)").addEventListener("change", function () { location.reload(); });
   if (!P.active) return;
@@ -2118,53 +2200,79 @@ const MODE_KEY = "mapquiz-mode";
     clueBtn.type = "button"; clueBtn.className = "proto-clue-btn empty"; clueBtn.setAttribute("aria-label", "Clues");
     var bubble = document.createElement("div");
     bubble.className = "proto-bubble";
+    var leader = document.createElement("div");
+    leader.className = "proto-leader";
+    var docked = P.bubble === "5";
     var factsClose = document.createElement("button");
     factsClose.type = "button"; factsClose.className = "proto-facts-close"; factsClose.textContent = "← Back to the map";
     body.appendChild(factsClose);
     var last = null, seen = 0, revealTimer = null, attached = false;
     function attach() {
       if (attached || !mapWrap4.querySelector("svg")) return;
-      mapWrap4.appendChild(clueBtn); mapWrap4.appendChild(bubble); attached = true;
+      mapWrap4.appendChild(clueBtn); mapWrap4.appendChild(leader); mapWrap4.appendChild(bubble); attached = true;
       var svgEl = mapWrap4.querySelector("svg");
       ["pointerdown", "wheel"].forEach(function (t) { svgEl.addEventListener(t, closeBubble, { passive: true }); });
     }
     function esc(t) { var d = document.createElement("div"); d.textContent = t; return d.innerHTML; }
-    function closeBubble() { bubble.classList.remove("show"); }
+    function closeBubble() { bubble.classList.remove("show"); leader.classList.remove("show"); }
     function place() {
-      // Point the bubble's arrow at the highlighted country (or its ring marker, for tiny ones)
+      // Point the bubble's arrow at the highlighted country (or its ring marker,
+      // for tiny ones) and keep the bubble off the country itself.
       var target = mapWrap4.querySelector(".marker") || mapWrap4.querySelector("path.country.target");
       var wr = mapWrap4.getBoundingClientRect();
-      var ax = wr.width / 2, ay = wr.height / 2;
+      var H = wr.height, floor = H - 60; // keep clear of the ? button
+      var ax = wr.width / 2, tTop = H / 2 - 10, tBot = H / 2 + 10;
       if (target) {
         var tr = target.getBoundingClientRect();
-        ax = tr.left + tr.width / 2 - wr.left; ay = tr.top + tr.height / 2 - wr.top;
-        ax = Math.max(24, Math.min(wr.width - 24, ax)); ay = Math.max(20, Math.min(wr.height - 20, ay));
-        var r = target.classList.contains("marker") ? tr.height / 2 : Math.min(tr.height / 2, 40);
+        ax = Math.max(24, Math.min(wr.width - 24, tr.left + tr.width / 2 - wr.left));
+        tTop = Math.max(0, tr.top - wr.top); tBot = Math.min(H, tr.bottom - wr.top);
       }
-      var w = Math.min(290, wr.width - 24);
+      var w = Math.min(P.bubble === "4" ? 230 : 290, wr.width - 24);
       bubble.style.width = w + "px";
       var h = bubble.offsetHeight;
-      var gap = (r || 10) + 14;
-      var above = ay - gap - h >= 8 ? true : (ay + gap + h <= wr.height - 8 ? false : ay > wr.height / 2);
-      var top = above ? ay - gap - h : ay + gap;
-      top = Math.max(8, Math.min(wr.height - h - 8, top));
+      var roomAbove = tTop - 8, roomBelow = floor - tBot;
+      var above, top;
+      if (docked) {
+        above = roomAbove >= roomBelow;
+        top = above ? 8 : floor - h;
+      } else {
+        if (roomAbove >= h + 12) above = true;
+        else if (roomBelow >= h + 12) above = false;
+        else above = roomAbove >= roomBelow;
+        top = above ? tTop - 12 - h : tBot + 12;
+      }
+      top = Math.max(8, Math.min(floor - h, top));
       var left = Math.max(12, Math.min(wr.width - w - 12, ax - w / 2));
       bubble.classList.toggle("above", above); bubble.classList.toggle("below", !above);
       bubble.style.left = left + "px"; bubble.style.top = top + "px";
       bubble.style.setProperty("--arrow-x", Math.max(16, Math.min(w - 16, ax - left)) + "px");
+      if (docked) {
+        // dashed leader from the bubble's edge to the country's edge
+        var x1 = Math.max(left + 16, Math.min(left + w - 16, ax)), y1 = above ? top + h : top;
+        var y2 = above ? tTop : tBot;
+        var dx = ax - x1, dy = y2 - y1, len = Math.sqrt(dx * dx + dy * dy) - 4;
+        if (len > 12 && (above ? dy > 0 : dy < 0)) {
+          leader.style.left = x1 + "px"; leader.style.top = y1 + "px"; leader.style.width = len + "px";
+          leader.style.transform = "rotate(" + Math.atan2(dy, dx) + "rad)";
+          leader.classList.add("show");
+        } else leader.classList.remove("show");
+      }
     }
     function openBubble(html) {
       bubble.innerHTML = '<button type="button" class="x" aria-label="Close">✕</button>' + html;
       bubble.querySelector(".x").addEventListener("click", closeBubble);
+      bubble.classList.remove("expanded");
+      var all = bubble.querySelector(".allclues");
+      if (all) all.addEventListener("click", function () { bubble.classList.add("expanded"); place(); });
       var more = bubble.querySelector(".more");
       if (more) more.addEventListener("click", function () { closeBubble(); body.classList.add("facts-open"); sidebar.scrollTop = 0; });
       bubble.classList.remove("show"); place(); void bubble.offsetWidth; bubble.classList.add("show");
     }
     function cluesHtml(d, newFrom) {
-      if (!d.hints.length) return '<div class="clue">No clues yet. Each wrong guess unlocks one.</div>';
+      if (!d.hints.length) return '<div class="clue latest">No clues yet. Each wrong guess unlocks one.</div>';
       return d.hints.map(function (h, i) {
-        return '<div class="clue' + (i >= newFrom ? " new" : "") + '"><span class="k">' + esc(h.k) + "</span>" + esc(h.v) + "</div>";
-      }).join("");
+        return '<div class="clue' + (i >= newFrom ? " new" : "") + (i === d.hints.length - 1 ? " latest" : "") + '"><span class="k">' + esc(h.k) + "</span>" + esc(h.v) + "</div>";
+      }).join("") + (d.hints.length > 1 ? '<button type="button" class="allclues">All ' + d.hints.length + " clues</button>" : "");
     }
     clueBtn.addEventListener("click", function () {
       if (!last) return;
@@ -2176,7 +2284,7 @@ const MODE_KEY = "mapquiz-mode";
     function showReveal() {
       var d = last, ko = d.hints[0] ? d.hints[0].v : "";
       openBubble('<div class="title ' + (d.won ? "good" : "bad") + '">' + (d.flag ? d.flag + " " : "") + esc(d.name) + "</div>" +
-        (ko ? '<div class="clue">' + esc(ko) + "</div>" : "") +
+        (ko ? '<div class="clue latest">' + esc(ko) + "</div>" : "") +
         '<button type="button" class="more">All about ' + esc(d.name) + " →</button>");
     }
     document.addEventListener("mq:sidebar", function (e) {
