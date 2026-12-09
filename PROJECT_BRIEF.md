@@ -1,6 +1,6 @@
 # Map Quiz (mapquiz.world) — Project Brief
 
-**Last updated:** 2026-07-18
+**Last updated:** 2026-11-12 (backlog: mobile layout redesign added; planning-only edit, no code change)
 
 This is the living project brief shared between Claude Chat/Cowork (planning) and Claude Code (implementation). Claude Code: read this file at the start of every build session and update the Current State section before ending one.
 
@@ -106,8 +106,11 @@ Never commit directly to main except for trivial brief-only edits.
   - **Play-tested locally** via a local headless-Chrome CDP harness (same approach as the viewport-layout fixes): confirmed on `localhost` (off-domain) `window.plausible` is the no-op stub, no `plausible.io` script tag is injected and no network request to it fires; confirmed `round_complete` fires with correct props for both a Learn-mode win (`{mode:"learn",kind:"tap",result:"won"}`) and loss (`{mode:"learn",kind:"tap",result:"lost"}`); no console errors.
   - **Merged to main and live on mapquiz.world 2026-07-28.** Outstanding, Josh-only (no Plausible dashboard access from this environment): run the "Verify Script installation" check in the Plausible site settings, and confirm `round_complete` events with their `mode`/`kind`/`result` props are actually arriving in the dashboard from real production traffic.
 - [ ] Decide: clean up Wikipedia intros that end mid-sentence with "…"
+- [ ] **Josh:** verify Plausible is working — run "Verify Script installation" in Plausible site settings and confirm `round_complete` events (with mode/kind/result props) are arriving. Outstanding since the 2026-07-28 merge.
 
 ## Backlog (added 2026-07-15, from family play-testing)
+
+- [ ] **Mobile layout redesign — the map is too small on phones** (added 2026-11-12, top priority when the project resumes). Field feedback: a player Josh spoke to briefly tried the game on her phone and said the interface was bad, specifically that the map was too small to play. Related earlier report (2026-09-07, via Things): Android player on a Xiaomi 9T Pro (2340×1080 FHD+) said "The screen is too wide for mobile." The viewport-aware layout (2026-07-28) fixed controls being cut off; it did not address map size, since it deliberately lets the map absorb whatever space is left over (min-height 320px) — on a phone that leaves the map small. **Next step: prototype several different mobile layout options** (planning and visual prototyping on the laptop) and pick one before writing a build spec. Test the Xiaomi viewport alongside iPhone regular/SE. Supersedes the Icebox "Mobile layout pass" item. Not started — Josh deferred it on 2026-11-12.
 
 - [x] **Miss-recycling overhaul** (built 2026-07-18, per spec agreed 2026-07-18):
   1. Recycling now triggers only on complete misses (`!won` in `endRound`) — the old branch that also recycled 3rd-guess wins is gone. Return window widened from 5–10 to 8–15 rounds.
@@ -200,7 +203,7 @@ Natural Earth via world-atlas (public domain), mledoze/countries (ODbL), Wikiped
 - **Per-continent stats** ("Africa: 4/23") — for players who enjoy Classic difficulty but have regional blind spots; makes weak spots visible and gives Learn mode a warm-up use for strong players
 - **Reverse mode** ("Find Brazil!" — game names the country, player taps it on the map) — most kid-native interaction, but a bigger build: tap-target logic + own scoring. Its own game, not an easier version of this one
 - **Famous-people hints** — high resonance for teens but dates quickly and skews by generation; revisit as flavor after the "known for" line ships
-- **Mobile layout pass** (added 2026-07-14 after family play-testing on iPhones/iPad): sidebar reveal content stacks below the map on narrow screens; review viewport sizing, touch targets, and reveal-content placement for phone-first play. The guess/next button merge (2026-07-14) was the first step.
+- ~~**Mobile layout pass**~~ — promoted to the Backlog as "Mobile layout redesign" on 2026-11-12. Original note: (added 2026-07-14 after family play-testing on iPhones/iPad): sidebar reveal content stacks below the map on narrow screens; review viewport sizing, touch targets, and reveal-content placement for phone-first play. The guess/next button merge (2026-07-14) was the first step.
 - "Review missed" flashcard recap screen (cycle through missed countries until each is answered right twice)
 - Explore mode: hover labels between rounds to study the neighborhood of a miss
 - Persist deck/history in localStorage across reloads
