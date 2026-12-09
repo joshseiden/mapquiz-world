@@ -315,9 +315,166 @@
     color: var(--accent); text-decoration: underline; font-weight: 700;
   }
   .popover-link.cancel { color: var(--muted); font-weight: 400; }
+  /* =====================================================================
+     MOBILE LAYOUT PROTOTYPES (mobile-prototypes branch, not for merge).
+     Three phone layouts, picked with the PROTOTYPE bar at the top of the
+     page (body.proto-1/2/3). Everything here applies only at <=600px wide;
+     desktop and iPad are untouched. body.proto-0 = the current live layout.
+     ===================================================================== */
+  .proto-bar { display: none; }
+  .proto-hints, .proto-facts-link, .proto-tabs, .proto-sheet-handle { display: none; }
+  @media (max-width: 600px) {
+    .proto-bar {
+      display: flex; align-items: center; gap: 6px; flex-shrink: 0;
+      padding: 5px 10px; background: #2a1f4d; color: #cbb8ff; font-size: 11px;
+      border-bottom: 1px solid #4b3a85;
+    }
+    .proto-bar b { letter-spacing: 1px; margin-right: auto; }
+    .proto-bar a {
+      color: #cbb8ff; text-decoration: none; padding: 3px 9px; border-radius: 999px;
+      border: 1px solid #4b3a85;
+    }
+    .proto-bar a.on { background: #cbb8ff; color: #1b1433; font-weight: 700; }
+
+    /* ---- shared by all three prototypes ---- */
+    body.proto-1 header, body.proto-2 header, body.proto-3 header { padding: 8px 12px; }
+    body:is(.proto-1, .proto-2, .proto-3) header h1 { font-size: 15px; }
+    body:is(.proto-1, .proto-2, .proto-3) .stats { gap: 12px; }
+    body:is(.proto-1, .proto-2, .proto-3) .stat .label { font-size: 9px; letter-spacing: 0.5px; }
+    body:is(.proto-1, .proto-2, .proto-3) .stat .value { font-size: 17px; }
+    body:is(.proto-1, .proto-2, .proto-3) .stat:last-child { display: none; } /* Round */
+    body:is(.proto-1, .proto-2, .proto-3) .hard-mode-control { margin-top: 1px; gap: 4px; }
+    body:is(.proto-1, .proto-2, .proto-3) .hard-mode-switch { width: 34px; height: 20px; }
+    body:is(.proto-1, .proto-2, .proto-3) .hard-mode-knob { width: 16px; height: 16px; }
+    body:is(.proto-1, .proto-2, .proto-3) .hard-mode-switch.on .hard-mode-knob { left: 16px; }
+    body:is(.proto-1, .proto-2, .proto-3) .hard-mode-state { font-size: 11px; }
+    body:is(.proto-1, .proto-2, .proto-3) .hard-mode-popover { left: -40px; }
+    body:is(.proto-1, .proto-2, .proto-3) .zoom-hint { display: none; }
+    body:is(.proto-1, .proto-2, .proto-3) .zoom-controls { top: 8px; right: 8px; gap: 4px; }
+    body:is(.proto-1, .proto-2, .proto-3) .zoom-controls button { width: 34px; height: 34px; font-size: 18px; }
+    body:is(.proto-1, .proto-2, .proto-3) .review-badge { top: 8px; left: 8px; font-size: 11px; padding: 4px 10px; }
+    body:is(.proto-1, .proto-2, .proto-3) .controls { padding: 10px 12px; }
+    body:is(.proto-1, .proto-2, .proto-3) .learn-question { padding: 7px 10px; margin-bottom: 8px; }
+    body:is(.proto-1, .proto-2, .proto-3) .learn-question .lq-label { display: none; }
+    body:is(.proto-1, .proto-2, .proto-3) #learnQuestionText { font-size: 14px; }
+    body:is(.proto-1, .proto-2, .proto-3) .answer-btn { padding: 12px 8px; font-size: 14px; }
+    body:is(.proto-1, .proto-2, .proto-3) input[type=text] { padding: 11px 12px; }
+    body:is(.proto-1, .proto-2, .proto-3) button#guessBtn { padding: 11px 16px; }
+    body:is(.proto-1, .proto-2, .proto-3) .guesses { margin-top: 7px; }
+    body:is(.proto-1, .proto-2, .proto-3) .feedback { margin-top: 6px; font-size: 14px; min-height: 0; }
+    body:is(.proto-1, .proto-2, .proto-3) .feedback:empty { display: none; }
+    body:is(.proto-1, .proto-2, .proto-3) .wrong-list { margin-top: 6px; }
+    body:is(.proto-1, .proto-2, .proto-3) .wrong-list:empty { display: none; }
+    body:is(.proto-1, .proto-2, .proto-3) .points-pop { font-size: 48px; }
+    /* hint strip: unlocked hints as compact lines just above the guess box */
+    body:is(.proto-1, .proto-2, .proto-3) .proto-hints:not(:empty) {
+      display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px;
+    }
+    .proto-hint {
+      background: var(--panel2); border-radius: 8px; padding: 6px 10px; font-size: 13px; line-height: 1.35;
+    }
+    .proto-hint .k { color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: 0.8px; margin-right: 6px; }
+    .proto-hint.new { animation: revealFlash 0.8s ease; }
+
+    /* ---- 1. MAP-FIRST: one screen = header + big map + compact controls.
+           Facts live below the fold; a link at the reveal scrolls to them. ---- */
+    body.proto-1 .layout { padding: 8px; gap: 8px; }
+    body.proto-1 .main { height: calc(100dvh - var(--proto-top, 90px)); min-height: 0; flex: none; }
+    body.proto-1 .map-wrap { min-height: 0; border-radius: 10px; }
+    body.proto-1 .controls { margin-top: 8px; }
+    body.proto-1 .proto-facts-link.show {
+      display: block; width: 100%; margin-top: 8px; padding: 9px; font-size: 14px;
+      background: var(--panel2); color: var(--text); border: 1px solid #3a4a6b;
+    }
+
+    /* ---- 2. BOTTOM SHEET: full-bleed map; controls sit in a sheet that
+           slides up over the map to show the facts. ---- */
+    body.proto-2 { overflow: hidden; }
+    body.proto-2 .layout { padding: 0; gap: 0; }
+    body.proto-2 .main { min-height: 0; }
+    body.proto-2 .map-wrap {
+      position: fixed; left: 0; right: 0; top: var(--proto-top, 90px);
+      bottom: var(--proto-sheet, 200px); min-height: 0; border-radius: 0;
+    }
+    body.proto-2 footer { display: none; }
+    .proto-sheet {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+      background: var(--panel); border-radius: 16px 16px 0 0;
+      box-shadow: 0 -6px 24px rgba(0,0,0,0.45);
+      display: flex; flex-direction: column; max-height: 70dvh;
+      transition: max-height 0.3s ease;
+    }
+    body.proto-2 .proto-sheet-handle {
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      padding: 7px 0 2px; flex-shrink: 0; cursor: pointer; touch-action: none;
+      background: none; border: none; color: var(--muted); font-size: 11px; font-weight: 400; width: 100%;
+    }
+    .proto-sheet-handle::before {
+      content: ""; width: 40px; height: 5px; border-radius: 3px; background: #4a5878;
+    }
+    body.proto-2 .proto-sheet .controls { margin-top: 0; background: none; padding-top: 4px; }
+    body.proto-2 .proto-sheet .sidebar {
+      display: none; width: 100%; border-radius: 0; background: none;
+      border-top: 1px solid #2a354d; padding: 12px 16px 24px; overflow-y: auto; flex: 1; min-height: 0;
+    }
+    body.proto-2 .proto-sheet.open .sidebar { display: block; }
+    body.proto-2 .proto-sheet.open .controls { flex-shrink: 0; }
+
+    /* ---- 3. SWAP VIEW: Map and Facts each get the full play area; a tab
+           bar switches between them. Controls stay put under both. ---- */
+    body.proto-3 .proto-tabs {
+      display: flex; gap: 6px; padding: 8px 8px 0; flex-shrink: 0;
+    }
+    .proto-tab {
+      flex: 1; padding: 8px; font-size: 14px; font-weight: 600; border-radius: 8px;
+      background: var(--panel); color: var(--muted); border: 1px solid #2a354d; position: relative;
+    }
+    .proto-tab.on { background: var(--panel2); color: var(--text); border-color: var(--accent); }
+    .proto-tab .dot {
+      display: none; position: absolute; top: 6px; right: 10px; min-width: 18px; height: 18px;
+      border-radius: 9px; background: var(--accent); color: #1a1200; font-size: 11px; line-height: 18px; padding: 0 5px;
+    }
+    .proto-tab .dot.show { display: inline-block; animation: statBump 0.5s ease; }
+    body.proto-3 .layout { padding: 8px; gap: 0; flex: none; height: calc(100dvh - var(--proto-top, 90px)); min-height: 0; }
+    body.proto-3 .main { min-height: 0; }
+    body.proto-3 .map-wrap { min-height: 0; border-radius: 10px; }
+    body.proto-3 .controls { margin-top: 8px; }
+    body.proto-3 .sidebar { display: none; }
+    body.proto-3.facts-tab .map-wrap { display: none; }
+    body.proto-3.facts-tab .main { flex: 1; }
+    body.proto-3.facts-tab .sidebar {
+      display: block; order: -1; flex: 1; min-height: 0; overflow-y: auto; width: 100%; border-radius: 10px;
+    }
+    body.proto-3.facts-tab .layout { flex-direction: column; }
+    body.proto-3.facts-tab .main { flex: none; }
+    /* round over: the empty guess box gives its room to a full-width Next button */
+    body.proto-over:is(.proto-1, .proto-2, .proto-3) #guessInput { display: none; }
+    body.proto-over:is(.proto-1, .proto-2, .proto-3) #guessBtn { flex: 1; }
+    body.proto-over:is(.proto-1, .proto-2, .proto-3) .guesses { display: none !important; }
+    body.proto-3 .main .proto-hints { display: none !important; } /* hints live on the Facts tab here */
+  }
 </style>
 </head>
 <body>
+<script>
+  // MOBILE PROTOTYPES: which layout to show (?layout=0-3, remembered on this device).
+  (function () {
+    var q = new URLSearchParams(location.search).get("layout");
+    var l = q !== null ? q : (localStorage.getItem("mapquiz-proto-layout") || "1");
+    if (!/^[0-3]$/.test(l)) l = "1";
+    try { localStorage.setItem("mapquiz-proto-layout", l); } catch (e) {}
+    var narrow = window.matchMedia("(max-width: 600px)").matches;
+    window.__mqProto = { layout: l, active: narrow && l !== "0" };
+    document.body.classList.add("proto-" + l);
+  })();
+</script>
+<div class="proto-bar" id="protoBar">
+  <b>PROTOTYPE</b>
+  <a href="?layout=1" data-l="1">1 Map-first</a>
+  <a href="?layout=2" data-l="2">2 Sheet</a>
+  <a href="?layout=3" data-l="3">3 Swap</a>
+  <a href="?layout=0" data-l="0">Now</a>
+</div>
 
 <header>
   <h1>Map<span>Quiz</span>.world</h1>
@@ -1004,6 +1161,18 @@ const MODE_KEY = "mapquiz-mode";
 
   const svg = d3.select(mapWrap).append("svg")
     .attr("viewBox", `0 0 ${W} ${H}`);
+  // MOBILE PROTOTYPES (mobile-prototypes branch only): fill the map card
+  // instead of letterboxing the 1.92:1 world into a tall phone screen.
+  const protoActive = !!(window.__mqProto && window.__mqProto.active);
+  if (protoActive) svg.attr("preserveAspectRatio", "xMidYMid slice");
+  // Visible part of the viewBox, in viewBox units (all of it unless sliced).
+  function visibleBox() {
+    if (!protoActive) return { x0: 0, y0: 0, w: W, h: H };
+    const cw = mapWrap.clientWidth || W, ch = mapWrap.clientHeight || H;
+    const s = Math.max(cw / W, ch / H);
+    const w = cw / s, h = ch / s;
+    return { x0: (W - w) / 2, y0: (H - h) / 2, w, h };
+  }
   const mapG = svg.append("g");
 
   // Fit to the whole sphere so the layout is stable no matter how we rotate
@@ -1085,8 +1254,10 @@ const MODE_KEY = "mapquiz-mode";
     // Target scale makes the country span ~1/4 of the frame, clamped so big
     // countries still get a gentle push and tiny ones don't fill the screen.
     const cen = path.centroid(feature);
-    const kFit = Math.min(W / (bw * 4), H / (bh * 4));
-    const k = Math.max(1.6, Math.min(5, kFit));
+    const vb = visibleBox();
+    if (protoActive) zoomBehavior.extent([[vb.x0, vb.y0], [vb.x0 + vb.w, vb.y0 + vb.h]]);
+    const kFit = Math.min(vb.w / (bw * (protoActive ? 3 : 4)), vb.h / (bh * (protoActive ? 3 : 4)));
+    const k = protoActive ? Math.max(1.2, Math.min(4, kFit)) : Math.max(1.6, Math.min(5, kFit));
     const target = d3.zoomIdentity
       .translate(W / 2 - k * cen[0], H / 2 - k * cen[1])
       .scale(k);
@@ -1420,6 +1591,11 @@ const MODE_KEY = "mapquiz-mode";
     }
 
     sidebar.innerHTML = html;
+    document.dispatchEvent(new CustomEvent("mq:sidebar", { detail: {
+      stage: revealedStage, roundKind, name: info.name.common, flag: info.flag || "",
+      won: !!(result && result.won),
+      hints: rows.filter(r => r.stage < 3 && r.stage <= revealedStage),
+    } }));
   }
 
   function updateStats() {
@@ -1815,6 +1991,147 @@ const MODE_KEY = "mapquiz-mode";
     startGame();
   } else {
     openModeOverlay();
+  }
+})();
+</script>
+<script>
+// =====================================================================
+// MOBILE LAYOUT PROTOTYPES (mobile-prototypes branch, not for merge).
+// Listens for the game's "mq:sidebar" event (fired whenever the facts
+// panel re-renders: new round, new hint, reveal) and rearranges the page
+// for the chosen layout. Phone widths only; see window.__mqProto above.
+// =====================================================================
+(function () {
+  var P = window.__mqProto;
+  document.querySelectorAll("#protoBar a").forEach(function (a) {
+    a.classList.toggle("on", a.dataset.l === P.layout);
+  });
+  // Rotating or resizing across the 600px line changes which layout applies: reload.
+  window.matchMedia("(max-width: 600px)").addEventListener("change", function () { location.reload(); });
+  if (!P.active) return;
+
+  var L = P.layout;
+  var body = document.body;
+  var layout = document.querySelector(".layout");
+  var main = document.querySelector(".main");
+  var controls = document.getElementById("controls");
+  var sidebar = document.getElementById("sidebar");
+
+  // Hint strip at the top of the controls card
+  var hintsEl = document.createElement("div");
+  hintsEl.className = "proto-hints";
+  controls.insertBefore(hintsEl, controls.firstChild);
+  var shownHints = 0;
+  function renderHints(d) {
+    if (d.roundKind === "tap" || d.stage >= 3 || !d.hints.length) { hintsEl.innerHTML = ""; shownHints = 0; return; }
+    hintsEl.innerHTML = d.hints.map(function (h, i) {
+      return '<div class="proto-hint' + (i >= shownHints ? " new" : "") + '"><span class="k">' + h.k + "</span>" + h.v + "</div>";
+    }).join("");
+    shownHints = d.hints.length;
+  }
+
+  // Tabs (layout 3) are created before measuring, since they push the layout down
+  var tabMap, tabFacts, factsDot;
+  if (L === "3") {
+    var tabs = document.createElement("div");
+    tabs.className = "proto-tabs";
+    tabs.innerHTML = '<button type="button" class="proto-tab on" id="protoTabMap">🗺️ Map</button>' +
+      '<button type="button" class="proto-tab" id="protoTabFacts">📋 Facts <span class="dot" id="protoFactsDot"></span></button>';
+    layout.parentNode.insertBefore(tabs, layout);
+    tabMap = document.getElementById("protoTabMap");
+    tabFacts = document.getElementById("protoTabFacts");
+    factsDot = document.getElementById("protoFactsDot");
+  }
+
+  function measure() {
+    var top = layout.getBoundingClientRect().top + window.scrollY;
+    body.style.setProperty("--proto-top", (L === "1" ? top + 16 : top) + "px");
+  }
+  measure();
+  window.addEventListener("resize", measure);
+
+  document.addEventListener("mq:sidebar", function (e) { body.classList.toggle("proto-over", e.detail.stage >= 3); });
+
+  if (L === "1") {
+    var factsLink = document.createElement("button");
+    factsLink.type = "button";
+    factsLink.className = "proto-facts-link";
+    controls.appendChild(factsLink);
+    factsLink.addEventListener("click", function () { sidebar.scrollIntoView({ behavior: "smooth" }); });
+    document.addEventListener("mq:sidebar", function (e) {
+      var d = e.detail;
+      renderHints(d);
+      if (d.stage >= 3) {
+        factsLink.textContent = (d.flag ? d.flag + " " : "") + "More about " + d.name + " ↓";
+        factsLink.classList.add("show");
+      } else {
+        factsLink.classList.remove("show");
+        if (d.stage === 0) window.scrollTo({ top: 0 });
+      }
+    });
+  }
+
+  if (L === "2") {
+    var sheet = document.createElement("div");
+    sheet.className = "proto-sheet";
+    var handle = document.createElement("button");
+    handle.type = "button";
+    handle.className = "proto-sheet-handle";
+    sheet.appendChild(handle);
+    sheet.appendChild(controls);
+    sheet.appendChild(sidebar);
+    body.appendChild(sheet);
+    var mapWrap = document.getElementById("mapWrap");
+    function setOpen(open) {
+      sheet.classList.toggle("open", open);
+      handle.textContent = open ? "Back to the map" : "Facts";
+      if (open) sidebar.scrollTop = 0;
+    }
+    setOpen(false);
+    // The map ends where the collapsed sheet begins (an open sheet slides over the map).
+    new ResizeObserver(function () {
+      if (!sheet.classList.contains("open")) body.style.setProperty("--proto-sheet", sheet.offsetHeight + "px");
+    }).observe(sheet);
+    handle.addEventListener("click", function () { setOpen(!sheet.classList.contains("open")); });
+    var y0 = null;
+    handle.addEventListener("touchstart", function (e) { y0 = e.touches[0].clientY; }, { passive: true });
+    handle.addEventListener("touchend", function (e) {
+      if (y0 === null) return;
+      var dy = e.changedTouches[0].clientY - y0; y0 = null;
+      if (dy < -25) { setOpen(true); e.preventDefault(); }
+      else if (dy > 25) { setOpen(false); e.preventDefault(); }
+    });
+    document.addEventListener("mq:sidebar", function (e) {
+      var d = e.detail;
+      renderHints(d);
+      if (d.stage === 0) setOpen(false);
+      if (d.stage >= 3) setTimeout(function () { setOpen(true); }, d.won ? 900 : 300);
+    });
+  }
+
+  if (L === "3") {
+    var autoSwitch = null;
+    function setTab(facts) {
+      body.classList.toggle("facts-tab", facts);
+      tabMap.classList.toggle("on", !facts);
+      tabFacts.classList.toggle("on", facts);
+      if (facts) { factsDot.classList.remove("show"); sidebar.scrollTop = 0; }
+    }
+    tabMap.addEventListener("click", function () { setTab(false); });
+    tabFacts.addEventListener("click", function () { setTab(true); });
+    document.addEventListener("mq:sidebar", function (e) {
+      var d = e.detail;
+      clearTimeout(autoSwitch);
+      if (d.stage === 0) { setTab(false); factsDot.classList.remove("show"); return; }
+      if (d.stage < 3) {
+        if (!body.classList.contains("facts-tab")) {
+          factsDot.textContent = d.hints.length ? "+" + d.hints.length : "";
+          factsDot.classList.remove("show"); void factsDot.offsetWidth; factsDot.classList.add("show");
+        }
+        return;
+      }
+      autoSwitch = setTimeout(function () { setTab(true); }, d.won ? 1300 : 500);
+    });
   }
 })();
 </script>
