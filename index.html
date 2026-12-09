@@ -447,6 +447,62 @@
     }
     body.proto-3.facts-tab .layout { flex-direction: column; }
     body.proto-3.facts-tab .main { flex: none; }
+
+    /* ---- 4. CLUES: map-first, plus a ? button on the map that shows the
+           unlocked clues in a callout bubble pointing at the mystery country.
+           The reveal is a callout too; the full facts open as an overlay. ---- */
+    body.proto-4 .proto-hints, body.proto-4 .proto-facts-link { display: none !important; }
+    body.proto-4 .sidebar { display: none; }
+    body.proto-4.facts-open { overflow: hidden; }
+    body.proto-4.facts-open .sidebar {
+      display: block; position: fixed; left: 0; right: 0; bottom: 0; top: var(--proto-top-raw, 90px);
+      z-index: 60; width: 100%; border-radius: 0; padding: 56px 18px 32px; overflow-y: auto;
+    }
+    .proto-facts-close { display: none; }
+    body.proto-4.facts-open .proto-facts-close {
+      display: block; position: fixed; z-index: 61; top: calc(var(--proto-top-raw, 90px) + 10px); left: 12px;
+      padding: 8px 14px; font-size: 14px; background: var(--panel2); color: var(--text); border: 1px solid #3a4a6b;
+    }
+    .proto-clue-btn {
+      position: absolute; left: 10px; bottom: 10px; z-index: 5; width: 44px; height: 44px; padding: 0;
+      border-radius: 50%; font-size: 22px; font-weight: 800; line-height: 44px; text-align: center;
+      background: var(--accent); color: #1a1200; box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+    }
+    .proto-clue-btn.empty { background: var(--panel2); color: var(--muted); border: 1px solid #3a4a6b; }
+    .proto-clue-btn .count {
+      position: absolute; top: -4px; right: -4px; min-width: 20px; height: 20px; border-radius: 10px;
+      background: #fff; color: #1a1200; font-size: 12px; line-height: 20px; padding: 0 5px;
+    }
+    .proto-clue-btn.pulse { animation: statBump 0.6s ease 2; }
+    .proto-bubble {
+      position: absolute; z-index: 6; background: #f4f1e8; color: #1b2233; border-radius: 12px;
+      padding: 10px 34px 10px 12px; font-size: 14px; line-height: 1.4;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.55); visibility: hidden;
+    }
+    .proto-bubble.show { visibility: visible; animation: bubbleIn 0.2s ease; }
+    @keyframes bubbleIn { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: scale(1); } }
+    .proto-bubble::after {
+      content: ""; position: absolute; left: var(--arrow-x, 50%); margin-left: -9px;
+      border: 9px solid transparent;
+    }
+    .proto-bubble.above::after { top: 100%; border-top-color: #f4f1e8; }
+    .proto-bubble.below::after { bottom: 100%; border-bottom-color: #f4f1e8; }
+    .proto-bubble .x {
+      position: absolute; top: 4px; right: 4px; width: 28px; height: 28px; padding: 0; font-size: 16px;
+      background: none; color: #6b7487; font-weight: 400;
+    }
+    .proto-bubble .clue { padding: 3px 0; }
+    .proto-bubble .clue + .clue { border-top: 1px solid #ddd8ca; }
+    .proto-bubble .clue .k { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: 0.8px; color: #6b7487; }
+    .proto-bubble .clue.new { animation: clueFlash 1s ease; }
+    @keyframes clueFlash { 0% { background: #ffe08a; } 100% { background: transparent; } }
+    .proto-bubble .title { font-weight: 800; font-size: 16px; margin-bottom: 2px; }
+    .proto-bubble .title.good { color: #19804a; }
+    .proto-bubble .title.bad { color: #b3261e; }
+    .proto-bubble .more {
+      display: block; width: 100%; margin-top: 8px; padding: 8px; font-size: 14px;
+      background: #1b2233; color: #f4f1e8;
+    }
     /* round over: the empty guess box gives its room to a full-width Next button */
     body.proto-over:is(.proto-1, .proto-2, .proto-3) #guessInput { display: none; }
     body.proto-over:is(.proto-1, .proto-2, .proto-3) #guessBtn { flex: 1; }
@@ -460,19 +516,21 @@
   // MOBILE PROTOTYPES: which layout to show (?layout=0-3, remembered on this device).
   (function () {
     var q = new URLSearchParams(location.search).get("layout");
-    var l = q !== null ? q : (localStorage.getItem("mapquiz-proto-layout") || "1");
-    if (!/^[0-3]$/.test(l)) l = "1";
+    var l = q !== null ? q : (localStorage.getItem("mapquiz-proto-layout") || "4");
+    if (!/^[0-4]$/.test(l)) l = "4";
     try { localStorage.setItem("mapquiz-proto-layout", l); } catch (e) {}
     var narrow = window.matchMedia("(max-width: 600px)").matches;
     window.__mqProto = { layout: l, active: narrow && l !== "0" };
     document.body.classList.add("proto-" + l);
+    if (l === "4") document.body.classList.add("proto-1"); // 4 = map-first + clue callouts
   })();
 </script>
 <div class="proto-bar" id="protoBar">
   <b>PROTOTYPE</b>
-  <a href="?layout=1" data-l="1">1 Map-first</a>
-  <a href="?layout=2" data-l="2">2 Sheet</a>
-  <a href="?layout=3" data-l="3">3 Swap</a>
+  <a href="?layout=4" data-l="4">4 Clues</a>
+  <a href="?layout=1" data-l="1">1</a>
+  <a href="?layout=2" data-l="2">2</a>
+  <a href="?layout=3" data-l="3">3</a>
   <a href="?layout=0" data-l="0">Now</a>
 </div>
 
@@ -2045,12 +2103,104 @@ const MODE_KEY = "mapquiz-mode";
 
   function measure() {
     var top = layout.getBoundingClientRect().top + window.scrollY;
-    body.style.setProperty("--proto-top", (L === "1" ? top + 16 : top) + "px");
+    body.style.setProperty("--proto-top", (L === "1" || L === "4" ? top + 16 : top) + "px");
   }
   measure();
   window.addEventListener("resize", measure);
 
   document.addEventListener("mq:sidebar", function (e) { body.classList.toggle("proto-over", e.detail.stage >= 3); });
+
+
+  if (L === "4") {
+    var mapWrap4 = document.getElementById("mapWrap");
+    var feedbackEl = document.getElementById("feedback");
+    var clueBtn = document.createElement("button");
+    clueBtn.type = "button"; clueBtn.className = "proto-clue-btn empty"; clueBtn.setAttribute("aria-label", "Clues");
+    var bubble = document.createElement("div");
+    bubble.className = "proto-bubble";
+    var factsClose = document.createElement("button");
+    factsClose.type = "button"; factsClose.className = "proto-facts-close"; factsClose.textContent = "← Back to the map";
+    body.appendChild(factsClose);
+    var last = null, seen = 0, revealTimer = null, attached = false;
+    function attach() {
+      if (attached || !mapWrap4.querySelector("svg")) return;
+      mapWrap4.appendChild(clueBtn); mapWrap4.appendChild(bubble); attached = true;
+      var svgEl = mapWrap4.querySelector("svg");
+      ["pointerdown", "wheel"].forEach(function (t) { svgEl.addEventListener(t, closeBubble, { passive: true }); });
+    }
+    function esc(t) { var d = document.createElement("div"); d.textContent = t; return d.innerHTML; }
+    function closeBubble() { bubble.classList.remove("show"); }
+    function place() {
+      // Point the bubble's arrow at the highlighted country (or its ring marker, for tiny ones)
+      var target = mapWrap4.querySelector(".marker") || mapWrap4.querySelector("path.country.target");
+      var wr = mapWrap4.getBoundingClientRect();
+      var ax = wr.width / 2, ay = wr.height / 2;
+      if (target) {
+        var tr = target.getBoundingClientRect();
+        ax = tr.left + tr.width / 2 - wr.left; ay = tr.top + tr.height / 2 - wr.top;
+        ax = Math.max(24, Math.min(wr.width - 24, ax)); ay = Math.max(20, Math.min(wr.height - 20, ay));
+        var r = target.classList.contains("marker") ? tr.height / 2 : Math.min(tr.height / 2, 40);
+      }
+      var w = Math.min(290, wr.width - 24);
+      bubble.style.width = w + "px";
+      var h = bubble.offsetHeight;
+      var gap = (r || 10) + 14;
+      var above = ay - gap - h >= 8 ? true : (ay + gap + h <= wr.height - 8 ? false : ay > wr.height / 2);
+      var top = above ? ay - gap - h : ay + gap;
+      top = Math.max(8, Math.min(wr.height - h - 8, top));
+      var left = Math.max(12, Math.min(wr.width - w - 12, ax - w / 2));
+      bubble.classList.toggle("above", above); bubble.classList.toggle("below", !above);
+      bubble.style.left = left + "px"; bubble.style.top = top + "px";
+      bubble.style.setProperty("--arrow-x", Math.max(16, Math.min(w - 16, ax - left)) + "px");
+    }
+    function openBubble(html) {
+      bubble.innerHTML = '<button type="button" class="x" aria-label="Close">✕</button>' + html;
+      bubble.querySelector(".x").addEventListener("click", closeBubble);
+      var more = bubble.querySelector(".more");
+      if (more) more.addEventListener("click", function () { closeBubble(); body.classList.add("facts-open"); sidebar.scrollTop = 0; });
+      bubble.classList.remove("show"); place(); void bubble.offsetWidth; bubble.classList.add("show");
+    }
+    function cluesHtml(d, newFrom) {
+      if (!d.hints.length) return '<div class="clue">No clues yet. Each wrong guess unlocks one.</div>';
+      return d.hints.map(function (h, i) {
+        return '<div class="clue' + (i >= newFrom ? " new" : "") + '"><span class="k">' + esc(h.k) + "</span>" + esc(h.v) + "</div>";
+      }).join("");
+    }
+    clueBtn.addEventListener("click", function () {
+      if (!last) return;
+      if (bubble.classList.contains("show")) { closeBubble(); return; }
+      if (last.stage >= 3) showReveal(); else openBubble(cluesHtml(last, 99));
+    });
+    factsClose.addEventListener("click", function () { body.classList.remove("facts-open"); });
+    window.addEventListener("resize", function () { if (bubble.classList.contains("show")) place(); });
+    function showReveal() {
+      var d = last, ko = d.hints[0] ? d.hints[0].v : "";
+      openBubble('<div class="title ' + (d.won ? "good" : "bad") + '">' + (d.flag ? d.flag + " " : "") + esc(d.name) + "</div>" +
+        (ko ? '<div class="clue">' + esc(ko) + "</div>" : "") +
+        '<button type="button" class="more">All about ' + esc(d.name) + " →</button>");
+    }
+    document.addEventListener("mq:sidebar", function (e) {
+      var d = e.detail; attach(); clearTimeout(revealTimer);
+      body.style.setProperty("--proto-top-raw", (layout.getBoundingClientRect().top + window.scrollY) + "px");
+      var prev = last; last = d;
+      if (d.stage === 0) { closeBubble(); body.classList.remove("facts-open"); seen = 0; window.scrollTo({ top: 0 }); }
+      // the button: hidden in tap rounds (the clue is already the question), dim until a clue unlocks
+      clueBtn.style.display = d.roundKind === "tap" && d.stage < 3 ? "none" : "";
+      var n = d.stage >= 3 ? 0 : d.hints.length;
+      clueBtn.className = "proto-clue-btn" + (n || d.stage >= 3 ? "" : " empty");
+      clueBtn.innerHTML = d.stage >= 3 ? "i" : "?" + (n ? '<span class="count">' + n + "</span>" : "");
+      if (d.stage > 0 && d.stage < 3) {
+        // a wrong guess just unlocked a clue: pop the bubble open with the new one highlighted
+        feedbackEl.textContent = feedbackEl.textContent.replace("A new fact was revealed →", "New clue on the map.");
+        openBubble(cluesHtml(d, seen)); seen = d.hints.length;
+        clueBtn.classList.remove("pulse"); void clueBtn.offsetWidth; clueBtn.classList.add("pulse");
+      }
+      if (d.stage >= 3) {
+        closeBubble();
+        revealTimer = setTimeout(showReveal, d.won ? 1400 : 400);
+      }
+    });
+  }
 
   if (L === "1") {
     var factsLink = document.createElement("button");
